@@ -1,0 +1,12 @@
+# Pin the Python interpreter pyo3 builds/links against (graph_engine's Custom
+# node embeds CPython via pyo3 0.29 "auto-initialize"). The upstream
+# graph_ui_rs/.cargo/config pins a Linux path; this Mac uses the miniconda
+# CPython 3.13 (has libpython3.13.dylib + headers).
+[env]
+PYO3_PYTHON = "/Users/yy/miniconda3/bin/python3"
+
+# Bake the path to the embedded CPython's shared library into the binary's
+# rpath, so the pyo3 Custom node loads libpython3.13.dylib at runtime without
+# needing DYLD_*_LIBRARY_PATH set in the environment.
+[build]
+rustflags = ["-C", "link-arg=-Wl,-rpath,/Users/yy/miniconda3/lib"]

@@ -1,0 +1,28 @@
+[package]
+name = "sp_builder"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# --- GUI stack: pinned to egui 0.34 + wgpu so every crate shares ONE egui.
+# moleucle_3dview_rs, graph_engine (via egui-snarl) and egui-snarl 0.10 all
+# target egui 0.34; mixing 0.35 yields two incompatible egui copies and the
+# Snarl widget / molecule viewport can't be drawn into the same Ui.
+eframe = { version = "0.34", default-features = false, features = ["default_fonts", "wgpu"] }
+egui = "0.34"
+egui-wgpu = "0.34"
+egui-snarl = { version = "0.10", features = ["serde"] }
+
+# --- the three building-block crates, combined as git dependencies.
+# graph_engine + moleucle carry the molecule-pipeline additions on feature
+# branches; build_md_rs is used as-is from its default branch.
+moleucle_3dview_rs = { git = "https://github.com/IndigoCarmine/moleucle_3dview_rs", branch = "molecule-builder-api" }
+build_md_rs = { git = "https://github.com/IndigoCarmine/build_md_rs" }
+graph_engine = { git = "https://github.com/IndigoCarmine/graph_ui_rs", package = "graph_engine", branch = "molecule-nodes" }
+
+# --- support deps.
+lin_alg = { version = "1.4", features = ["computer_graphics"] }   # match moleucle's Vec3
+nalgebra = "0.35"                                                  # match build_md's Coordinate
+rfd = "0.15"                                                       # native open/save dialogs
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
